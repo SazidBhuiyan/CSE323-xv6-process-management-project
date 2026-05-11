@@ -20,6 +20,12 @@ sub entry {
     print " ecall\n";
     print " ret\n";
 }
+
+
+entry("suspend");
+entry("resume");
+
+
 	
 entry("fork");
 entry("exit");

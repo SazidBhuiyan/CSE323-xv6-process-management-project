@@ -7,6 +7,82 @@
 #include "proc.h"
 #include "vm.h"
 
+#define SYS_suspend 22
+#define SYS_resume 23
+
+
+extern uint64 sys_suspend(void);
+extern uint64 sys_resume(void);
+extern struct proc proc[NPROC];
+
+
+
+//Implementation of  resume()
+
+uint64
+sys_resume(void)
+{
+    int pid;
+    argint(0, &pid);
+
+    struct proc *p;
+
+    for(p = proc; p < &proc[NPROC]; p++) {
+
+        acquire(&p->lock);
+
+        if(p->pid == pid) {
+
+            if(p->state == SUSPENDED) {
+                p->state = RUNNABLE;
+            }
+
+            release(&p->lock);
+            return 0;
+        }
+
+        release(&p->lock);
+    }
+
+    return -1;
+}
+
+
+//Implementation of suspened()
+
+uint64
+sys_suspend(void)
+{    int pid;
+    argint(0, &pid);
+
+    struct proc *p;
+
+    for(p = proc; p < &proc[NPROC]; p++) {
+
+        acquire(&p->lock);
+
+        if(p->pid == pid) {
+
+            if(p->state == RUNNING || p->state == RUNNABLE) {
+                p->state = SUSPENDED;
+            }
+
+            release(&p->lock);
+            return 0;
+        }
+
+        release(&p->lock);
+    }
+
+    return -1;
+}
+
+
+
+
+/* @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@*/
+
+
 uint64
 sys_exit(void)
 {
